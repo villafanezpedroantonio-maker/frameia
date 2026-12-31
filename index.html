@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FrameIA — Curated 1–3% AI Anime & Cinema</title>
+  <meta name="theme-color" content="#0c0d10" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="FrameIA" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <style>
+    :root {
+      --bg: #0c0d10;
+      --surface: #14161b;
+      --surface-2: #1c1f26;
+      --border: #2a2f3a;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #e5e7eb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      background: rgba(12, 13, 16, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .badge {
+      font-size: 0.75rem;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    nav { display: flex; gap: 6px; flex-wrap: wrap; }
+    button, a.btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.875rem;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    button.active {
+      background: var(--accent);
+      color: var(--bg);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    main { max-width: 1120px; margin: 0 auto; padding: 24px 20px 56px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .thumb {
+      aspect-ratio: 16 / 9;
+      background: var(--surface-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .card-body { padding: 14px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+    .meta { font-size: 0.78rem; color: var(--muted); display: flex; justify-content: space-between; }
+    .card-actions { margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .newsletter {
+      margin-top: 40px;
+      padding: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .newsletter input {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      min-width: 220px;
+    }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 20px;
+      color: var(--muted);
+      font-size: 0.85rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .subline { display: block; font-size: 0.75rem; color: var(--muted); }
+    dialog {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      max-width: 540px;
+      width: calc(100% - 32px);
+      padding: 22px;
+    }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.72); }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+    .stack { font-size: 0.85rem; color: var(--muted); margin: 10px 0; }
+    .muted-note { font-size: 0.78rem; color: var(--muted); margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <strong>FrameIA</strong>
+      <span class="badge">Curated 1–3% · Zero Slop</span>
+    </div>
+    <nav aria-label="Categories">
+      <button class="active" data-tab="all">Top Global</button>
+      <button data-tab="anime">AI Anime</button>
+      <button data-tab="cinema">AI Cinema</button>
+    </nav>
+    <div>
+      <button id="openSubmit">+ Submit Work</button>
+      <button disabled title="Membership unlocks later">Membership (Soon)</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="grid" class="grid"></section>
+
+    <section class="newsletter">
+      <div>
+        <strong>Weekly 1–3% Digest</strong>
+        <div class="muted-note" style="margin:2px 0 0;">Only the AI anime &amp; short films that still hold attention.</div>
+      </div>
+      <form id="newsletterForm" style="display:flex;gap:8px;flex-wrap:wrap;">
+        <input type="email" required placeholder="you@example.com" aria-label="Email address" />
+        <button type="submit">Subscribe</button>
+      </form>
+    </section>
+  </main>
+
+  <footer>
+    <div>
+      <button id="openDonate" type="button">Support the archive</button>
+      <span class="subline">Voluntary donations · No ads, no affiliates</span>
+    </div>
+    <div>FrameIA</div>
+  </footer>
+
+  <dialog id="workModal">
+    <h3 id="modalTitle" style="margin-top:0;"></h3>
+    <div id="modalMeta" class="meta"></div>
+    <div class="stack" id="modalStack"></div>
+    <div class="row">
+      <a id="modalSource" class="btn" target="_blank" rel="noopener noreferrer">Watch original source</a>
+      <button id="modalReport" type="button">Report</button>
+      <button id="closeWork" type="button">Close</button>
+    </div>
+  </dialog>
+
+  <dialog id="donateModal">
+    <h3 style="margin-top:0;">Support FrameIA</h3>
+    <p>FrameIA stays free of ads, affiliate links, and paywalls for now. If this 1–3% filter saves you from the noise, a voluntary contribution helps cover the domain and basic curation.</p>
+    <div class="row">
+      <a class="btn" href="#" target="_blank" rel="noopener noreferrer">Go to donations</a>
+      <button type="button" id="closeDonateSecondary">Keep watching free</button>
+    </div>
+    <p class="muted-note">Voluntary support · Does not buy votes or ranking placement.</p>
+  </dialog>
+
+  <dialog id="submitModal">
+    <h3 style="margin-top:0;">Submit Work</h3>
+    <p class="muted-note">Submissions enter a review queue before appearing in the main ranking.</p>
+    <form id="submitForm" style="display:flex;flex-direction:column;gap:10px;">
+      <input name="title" required placeholder="Title" style="padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);" />
+      <select name="category" style="padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);">
+        <option value="anime">AI Anime</option>
+        <option value="cinema">AI Cinema</option>
+      </select>
+      <input name="url" type="url" required placeholder="https://youtube.com/..." style="padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);" />
+      <div class="row">
+        <button type="submit">Send to queue</button>
+        <button type="button" id="closeSubmit">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    const STORAGE_KEY = "frameia_votes_v1";
+    const initialWorks = [
+      { id: "w1", title: "Neon Rain Protocol", category: "anime", duration: "2:14", votes: 142, video: "Kling", audio: "ElevenLabs", continuity: "High", url: "https://www.youtube.com" },
+      { id: "w2", title: "Last Signal at 400m", category: "cinema", duration: "3:05", votes: 129, video: "Veo", audio: "Native", continuity: "High", url: "https://www.youtube.com" },
+      { id: "w3", title: "Glass Shrine", category: "anime", duration: "1:48", votes: 96, video: "Runway", audio: "Custom Foley", continuity: "Medium-High", url: "https://www.youtube.com" },
+      { id: "w4", title: "Salt Flats Transit", category: "cinema", duration: "2:40", votes: 84, video: "Seedance", audio: "Score + SFX", continuity: "High", url: "https://www.youtube.com" }
+    ];
+
+    let activeTab = "all";
+    let votesMap = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+
+    const grid = document.getElementById("grid");
+    const workModal = document.getElementById("workModal");
+    const donateModal = document.getElementById("donateModal");
+    const submitModal = document.getElementById("submitModal");
+
+    function getVotes(item) {
+      return item.votes + (votesMap[item.id] ? 1 : 0);
+    }
+
+    function render() {
+      const items = initialWorks
+        .filter(w => activeTab === "all" || w.category === activeTab)
+        .sort((a, b) => getVotes(b) - getVotes(a));
+
+      grid.innerHTML = items.map(w => {
+        const voted = Boolean(votesMap[w.id]);
+        return `
+          <article class="card">
+            <div class="thumb" onclick="openWork('${w.id}')">${w.category.toUpperCase()} · ${w.duration}</div>
+            <div class="card-body">
+              <div class="meta"><span>${w.category === "anime" ? "AI Anime" : "AI Cinema"}</span><span>${w.duration}</span></div>
+              <strong>${w.title}</strong>
+              <div class="card-actions">
+                <button type="button" onclick="toggleVote('${w.id}')">${voted ? "▲ Voted" : "▲ Vote"} (${getVotes(w)})</button>
+                <button type="button" onclick="openWork('${w.id}')">Details</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    window.toggleVote = function(id) {
+      votesMap[id] = !votesMap[id];
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(votesMap));
+      render();
+    };
+
+    window.openWork = function(id) {
+      const w = initialWorks.find(x => x.id === id);
+      if (!w) return;
+      document.getElementById("modalTitle").textContent = w.title;
+      document.getElementById("modalMeta").innerHTML = `<span>${w.category}</span><span>${w.duration} · ${getVotes(w)} votes</span>`;
+      document.getElementById("modalStack").textContent = `Video: ${w.video} · Audio: ${w.audio} · Continuity: ${w.continuity}`;
+      document.getElementById("modalSource").href = w.url;
+      workModal.showModal();
+    };
+
+    document.querySelectorAll("nav button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeTab = btn.dataset.tab;
+        render();
+      });
+    });
+
+    document.getElementById("closeWork").onclick = () => workModal.close();
+    document.getElementById("modalReport").onclick = () => { alert("Reported for review."); workModal.close(); };
+
+    document.getElementById("openDonate").onclick = () => donateModal.showModal();
+    document.getElementById("closeDonateSecondary").onclick = () => donateModal.close();
+
+    document.getElementById("openSubmit").onclick = () => submitModal.showModal();
+    document.getElementById("closeSubmit").onclick = () => submitModal.close();
+    document.getElementById("submitForm").onsubmit = (e) => {
+      e.preventDefault();
+      alert("Added to the review queue.");
+      e.target.reset();
+      submitModal.close();
+    };
+    document.getElementById("newsletterForm").onsubmit = (e) => {
+      e.preventDefault();
+      alert("Subscribed locally.");
+      e.target.reset();
+    };
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./service-worker.js").catch(() => {});
+      });
+    }
+
+    render();
+  </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FrameIA — Curated 1–3% AI Anime & Cinema</title>
+  <meta name="theme-color" content="#0c0d10" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="FrameIA" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <style>
+    :root {
+      --bg: #0c0d10;
+      --surface: #14161b;
+      --surface-2: #1c1f26;
+      --border: #2a2f3a;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #e5e7eb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      background: rgba(12, 13, 16, 0.92);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .badge {
+      font-size: 0.75rem;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    nav { display: flex; gap: 6px; flex-wrap: wrap; }
+    button, a.btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.875rem;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    button.active {
+      background: var(--accent);
+      color: var(--bg);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    main { max-width: 1120px; margin: 0 auto; padding: 24px 20px 56px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .thumb {
+      aspect-ratio: 16 / 9;
+      background: var(--surface-2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .card-body { padding: 14px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+    .meta { font-size: 0.78rem; color: var(--muted); display: flex; justify-content: space-between; }
+    .card-actions { margin-top: auto; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .newsletter {
+      margin-top: 40px;
+      padding: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .newsletter input {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 12px;
+      min-width: 220px;
+    }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 20px;
+      color: var(--muted);
+      font-size: 0.85rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .subline { display: block; font-size: 0.75rem; color: var(--muted); }
+    dialog {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      max-width: 540px;
+      width: calc(100% - 32px);
+      padding: 22px;
+    }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.72); }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+    .stack { font-size: 0.85rem; color: var(--muted); margin: 10px 0; }
+    .muted-note { font-size: 0.78rem; color: var(--muted); margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <strong>FrameIA</strong>
+      <span class="badge">Curated 1–3% · Zero Slop</span>
+    </div>
+    <nav aria-label="Categories">
+      <button class="active" data-tab="all">Top Global</button>
+      <button data-tab="anime">AI Anime</button>
+      <button data-tab="cinema">AI Cinema</button>
+    </nav>
+    <div>
+      <button id="openSubmit">+ Submit Work</button>
+      <button disabled title="Membership unlocks later">Membership (Soon)</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="grid" class="grid"></section>
+
+    <section class="newsletter">
+      <div>
+        <strong>Weekly 1–3% Digest</strong>
+        <div class="muted-note" style="margin:2px 0 0;">Only the AI anime &amp; short films that still hold attention.</div>
+      </div>
+      <form id="newsletterForm" style="display:flex;gap:8px;flex-wrap:wrap;">
+        <input type="email" required placeholder="you@example.com" aria-label="Email address" />
+        <button type="submit">Subscribe</button>
+      </form>
+    </section>
+  </main>
+
+  <footer>
+    <div>
+      <button id="openDonate" type="button">Support the archive</button>
+      <span class="subline">Voluntary donations · No ads, no affiliates</span>
+    </div>
+    <div>FrameIA</div>
+  </footer>
+
+  <dialog id="workModal">
+    <h3 id="modalTitle" style="margin-top:0;"></h3>
+    <div id="modalMeta" class="meta"></div>
+    <div class="stack" id="modalStack"></div>
+    <div class="row">
+      <a id="modalSource" class="btn" target="_blank" rel="noopener noreferrer">Watch original source</a>
+      <button id="modalReport" type="button">Report</button>
+      <button id="closeWork" type="button">Close</button>
+    </div>
+  </dialog>
+
+  <dialog id="donateModal">
+    <h3 style="margin-top:0;">Support FrameIA</h3>
+    <p>FrameIA stays free of ads, affiliate links, and paywalls for now. If this 1–3% filter saves you from the noise, a voluntary contribution helps cover the domain and basic curation.</p>
+    <div class="row">
+      <a class="btn" href="#" target="_blank" rel="noopener noreferrer">Go to donations</a>
+      <button type="button" id="closeDonateSecondary">Keep watching free</button>
+    </div>
+    <p class="muted-note">Voluntary support · Does not buy votes or ranking placement.</p>
+  </dialog>
+
+  <dialog id="submitModal">
+    <h3 style="margin-top:0;">Submit Work</h3>
+    <p class="muted-note">Submissions enter a review queue before appearing in the main ranking.</p>
+    <form id="submitForm" style="display:flex;flex-direction:column;gap:10px;">
+      <input name="title" required placeholder="Title" style="padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);" />
+      <select name="category" style="padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);">
+        <option value="anime">AI Anime</option>
+        <option value="cinema">AI Cinema</option>
+      </select>
+      <input name="url" type="url" required placeholder="https://youtube.com/..." style="padding:8px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);" />
+      <div class="row">
+        <button type="submit">Send to queue</button>
+        <button type="button" id="closeSubmit">Cancel</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script>
+    const STORAGE_KEY = "frameia_votes_v1";
+    const initialWorks = [
+      { id: "w1", title: "Neon Rain Protocol", category: "anime", duration: "2:14", votes: 142, video: "Kling", audio: "ElevenLabs", continuity: "High", url: "https://www.youtube.com" },
+      { id: "w2", title: "Last Signal at 400m", category: "cinema", duration: "3:05", votes: 129, video: "Veo", audio: "Native", continuity: "High", url: "https://www.youtube.com" },
+      { id: "w3", title: "Glass Shrine", category: "anime", duration: "1:48", votes: 96, video: "Runway", audio: "Custom Foley", continuity: "Medium-High", url: "https://www.youtube.com" },
+      { id: "w4", title: "Salt Flats Transit", category: "cinema", duration: "2:40", votes: 84, video: "Seedance", audio: "Score + SFX", continuity: "High", url: "https://www.youtube.com" }
+    ];
+
+    let activeTab = "all";
+    let votesMap = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+
+    const grid = document.getElementById("grid");
+    const workModal = document.getElementById("workModal");
+    const donateModal = document.getElementById("donateModal");
+    const submitModal = document.getElementById("submitModal");
+
+    function getVotes(item) {
+      return item.votes + (votesMap[item.id] ? 1 : 0);
+    }
+
+    function render() {
+      const items = initialWorks
+        .filter(w => activeTab === "all" || w.category === activeTab)
+        .sort((a, b) => getVotes(b) - getVotes(a));
+
+      grid.innerHTML = items.map(w => {
+        const voted = Boolean(votesMap[w.id]);
+        return `
+          <article class="card">
+            <div class="thumb" onclick="openWork('${w.id}')">${w.category.toUpperCase()} · ${w.duration}</div>
+            <div class="card-body">
+              <div class="meta"><span>${w.category === "anime" ? "AI Anime" : "AI Cinema"}</span><span>${w.duration}</span></div>
+              <strong>${w.title}</strong>
+              <div class="card-actions">
+                <button type="button" onclick="toggleVote('${w.id}')">${voted ? "▲ Voted" : "▲ Vote"} (${getVotes(w)})</button>
+                <button type="button" onclick="openWork('${w.id}')">Details</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    window.toggleVote = function(id) {
+      votesMap[id] = !votesMap[id];
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(votesMap));
+      render();
+    };
+
+    window.openWork = function(id) {
+      const w = initialWorks.find(x => x.id === id);
+      if (!w) return;
+      document.getElementById("modalTitle").textContent = w.title;
+      document.getElementById("modalMeta").innerHTML = `<span>${w.category}</span><span>${w.duration} · ${getVotes(w)} votes</span>`;
+      document.getElementById("modalStack").textContent = `Video: ${w.video} · Audio: ${w.audio} · Continuity: ${w.continuity}`;
+      document.getElementById("modalSource").href = w.url;
+      workModal.showModal();
+    };
+
+    document.querySelectorAll("nav button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeTab = btn.dataset.tab;
+        render();
+      });
+    });
+
+    document.getElementById("closeWork").onclick = () => workModal.close();
+    document.getElementById("modalReport").onclick = () => { alert("Reported for review."); workModal.close(); };
+
+    document.getElementById("openDonate").onclick = () => donateModal.showModal();
+    document.getElementById("closeDonateSecondary").onclick = () => donateModal.close();
+
+    document.getElementById("openSubmit").onclick = () => submitModal.showModal();
+    document.getElementById("closeSubmit").onclick = () => submitModal.close();
+    document.getElementById("submitForm").onsubmit = (e) => {
+      e.preventDefault();
+      alert("Added to the review queue.");
+      e.target.reset();
+      submitModal.close();
+    };
+    document.getElementById("newsletterForm").onsubmit = (e) => {
+      e.preventDefault();
+      alert("Subscribed locally.");
+      e.target.reset();
+    };
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./service-worker.js").catch(() => {});
+      });
+    }
+
+    render();
+  </script>
+</body>
+</html>
